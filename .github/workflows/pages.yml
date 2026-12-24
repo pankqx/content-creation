@@ -1,0 +1,23 @@
+# Publishes the studio/ folder as the website (GitHub Pages, branch gh-pages) whenever it changes on main.
+name: Publish Clipzer Studio
+on:
+  push:
+    branches: [main]
+    paths: ["studio/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy studio/ to the gh-pages branch
+        run: |
+          git config user.name "pankqx"
+          git config user.email "pankqx@gmail.com"
+          git subtree split --prefix studio -b site
+          git push --force origin site:gh-pages
