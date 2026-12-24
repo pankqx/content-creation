@@ -1,31 +1,38 @@
-# AGENTS.md: Clipzer — long video to captioned shorts, locally
+# AGENTS.md: Clipzer — free shorts maker (browser editor + laptop clipper)
 
 Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot and others) working in this repository. People can read it too.
 
 ## What this is
-Turns one long video into captioned vertical shorts on an Ubuntu laptop for free: scores moments on seven signals, explains each pick, renders shorts.
+Two apps. **Clipzer Studio** (`studio/`) is a full video editor and script-to-short maker that runs in the browser with no server. **Clipzer for laptop** (`app/`, `web/`) turns one long video into captioned vertical shorts on an Ubuntu laptop: scores moments on seven signals, explains each pick, renders shorts.
 
 ## Stack
-Python (`app/`), a web UI (`web/`), desktop launcher (`desktop/`).
+- Studio: plain HTML, CSS and JavaScript modules, no build step. Mediabunny (`studio/vendor/`) reads and writes video.
+- Laptop: Python (`app/`), a web UI (`web/`), desktop launcher (`desktop/`).
 
 ## Run it
 ```bash
 pip install -r requirements.txt
-./run.sh
+./run.sh                                            # laptop app, with the studio at /studio
+python3 -m http.server 8080 --directory studio      # studio only
+node tests/studio_test.mjs                          # studio test (needs Chrome, ffprobe, playwright-core)
 ```
 
 ## Deploy
-Runs locally.
+The laptop app runs locally. The studio is on GitHub Pages: `.github/workflows/pages.yml` copies `studio/` to the `gh-pages` branch on every push to `main`. Never edit `gh-pages` by hand.
 
 ## Layout
 - `app/`: app module / source
 - `assets/`: images, fonts and other assets
 - `desktop/`: desktop launcher
 - `tests/`: automated tests
-- `web/`: web UI
+- `web/`: laptop web UI
+- `studio/`: browser editor. `js/model.js` project and undo, `js/draw.js` draws one frame (preview and export share it), `js/player.js` preview, `js/export.js` MP4, `js/auto.js` automation, `js/panels.js` and `js/inspector.js` interface
 
 ## Project rules
 - Zero budget: no paid APIs. Keep it working offline on a laptop without a GPU.
+- The studio never uploads the user's files. Keep it that way.
+- No other people's memes, characters, songs or logos in the repo: stickers, sounds and music are made by code.
+- Keep the look: black room, wireframe globe, grid paper, big italic Archivo, one blue (`#2f5bff`).
 
 ## Owner rules (same in every one of Pankaj's repos)
 
