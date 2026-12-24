@@ -467,6 +467,7 @@ function paintEditorStatus(force) {
   }
   $("ed-dl").href = `/api/jobs/${project.id}/clips/${clip.id}/download`;
   $("ed-srt").href = `/api/jobs/${project.id}/clips/${clip.id}/download?kind=srt`;
+  $("ed-studio").href = `studio/?open=${encodeURIComponent(media(project, clip.file || ""))}&name=${encodeURIComponent(clip.title || "Clip")}`;
   $("vote-up").setAttribute("aria-pressed", String(clip.feedback === 1));
   $("vote-down").setAttribute("aria-pressed", String(clip.feedback === -1));
   if (!clip.publish_busy) $("pub-regen").disabled = false;

@@ -4,6 +4,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
+STUDIO = ROOT / "studio"
 DATA = ROOT / "data"
 JOBS = DATA / "jobs"
 FONTS = ROOT / "assets" / "fonts"
@@ -11,7 +12,7 @@ PREFS = DATA / "prefs.json"
 
 APP_NAME = "Clipzer"
 OWNER = "K S Pankaj"
-VERSION = "2.0"
+VERSION = "3.0"
 
 
 def load_env() -> None:

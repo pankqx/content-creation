@@ -402,4 +402,5 @@ def download(job_id: str, clip_id: str, kind: str = "mp4"):
 
 app.mount("/media", StaticFiles(directory=config.JOBS), name="media")
 app.mount("/fonts", StaticFiles(directory=config.FONTS), name="fonts")
+app.mount("/studio", StaticFiles(directory=config.STUDIO, html=True), name="studio")
 app.mount("/", StaticFiles(directory=config.WEB, html=True), name="web")

@@ -12,9 +12,10 @@
     g.fillStyle = "#fff";
     g.font = `900 ${Math.floor(rows * 0.78)}px Archivo, "Arial Black", sans-serif`;
     g.textBaseline = "middle";
-    let x = 0;
-    const unit = g.measureText(text).width || cols;
-    while (x < cols) { g.fillText(text, x, rows / 2 + 1); x += unit; }
+    // Whole repeats only, squeezed to fit, so the lettering joins up cleanly at the back of the globe.
+    const unit = g.measureText(text).width || cols, repeats = Math.max(1, Math.round(cols / unit));
+    g.scale(cols / (repeats * unit), 1);
+    for (let i = 0; i < repeats; i++) g.fillText(text, i * unit, rows / 2 + 1);
     const data = g.getImageData(0, 0, cols, rows).data;
     const mask = new Uint8Array(cols * rows);
     for (let i = 0; i < mask.length; i++) mask[i] = data[i * 4] > 110 ? 1 : 0;
