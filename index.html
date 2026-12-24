@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clipzer Studio: make shorts free in your browser</title>
+<meta name="description" content="A free video editor for Shorts and memes that runs in your browser. Trim, crop, captions, memes, effects, music and MP4 export. Nothing is uploaded.">
+<meta name="author" content="K S Pankaj">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">{ "imports": { "mediabunny": "./vendor/mediabunny.min.mjs" } }</script>
+<script src="js/globe.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<div id="home">
+  <header class="bar">
+    <span class="wordmark">CLIPZER</span>
+    <a class="by" href="https://www.linkedin.com/in/pankqx" rel="noopener">by K S Pankaj</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <h1><span>Make the</span><span class="it">short.</span></h1>
+        <p class="lede">A full video editor for Shorts and memes that runs inside your browser. Your files never leave your device, there is no watermark, and it costs nothing.</p>
+        <div class="hero-go"><button class="btn main" id="go-demo" type="button">Watch it make one</button><button class="btn ghost" id="go-blank" type="button">Start editing</button></div>
+        <p class="warn" id="warn" hidden>This browser can edit but not export. Open this page in Chrome or Edge to save your videos.</p>
+      </div>
+      <canvas id="globe" role="img" aria-label="Rotating wireframe globe. Drag to spin it."></canvas>
+    </section>
+
+    <section class="sheet-paper" aria-label="Ways to start">
+      <h2 class="mega">Try it</h2>
+      <div class="ways">
+        <button type="button" class="way" id="go-script"><strong>Script to short</strong><span>Paste a few lines. Get scenes, moving captions, sounds and music.</span></button>
+        <button type="button" class="way" id="go-long"><strong>Long video to shorts</strong><span>Finds the liveliest parts of a long recording and makes them vertical.</span></button>
+        <button type="button" class="way" id="go-meme"><strong>Make a meme</strong><span>Stickers, meme text, punch zooms, deep fry, sound effects, green screen.</span></button>
+      </div>
+      <h2 class="mega it end">Your way</h2>
+    </section>
+
+    <section class="library" id="library" hidden>
+      <h2>Projects</h2>
+      <div class="projs" id="projects"></div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Built, developed &amp; owned by <strong>K S Pankaj</strong></p>
+    <p>Use only what you own or are allowed to use. &copy; <span id="year"></span> K S Pankaj. All rights reserved.</p>
+  </footer>
+</div>
+
+<div id="edit" hidden>
+  <header class="top">
+    <button class="wordmark" id="home-btn" type="button" title="Back to your projects">CLIPZER</button>
+    <input id="name" type="text" aria-label="Project name" maxlength="80" spellcheck="false">
+    <span class="saved" id="saved" role="status"></span>
+    <button class="ibtn" id="undo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+    <button class="ibtn" id="redo" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button>
+    <button class="btn main" id="export" type="button">Export</button>
+  </header>
+  <nav class="rail" id="rail" aria-label="Tools"></nav>
+  <section class="panel" id="panel" aria-label="Tool panel"></section>
+  <main class="stage" id="stage">
+    <div class="frame" id="frame"><canvas id="view"></canvas><div class="empty" id="empty"></div></div>
+  </main>
+  <aside class="inspector" id="inspector" aria-label="Settings"></aside>
+  <div class="transport" id="transport"></div>
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
