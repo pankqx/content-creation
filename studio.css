@@ -90,7 +90,7 @@ h1 span { display: block; }
 .rail button:hover { color: var(--chalk); }
 .rail button[aria-current="true"] { background: var(--field); color: #fff; }
 .rail button[data-tool="auto"] svg { stroke: #7f9aff; }
-.panel, .inspector { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3a40 transparent; background: var(--panel); }
+.panel, .inspector { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3a40 transparent; background: var(--panel); }
 .panel { grid-area: panel; border-right: 1px solid var(--hair); }
 .inspector { grid-area: insp; border-left: 1px solid var(--hair); }
 .stage { grid-area: stage; display: grid; place-items: center; overflow: hidden; position: relative; background-color: var(--paper); background-image: linear-gradient(rgba(0,0,0,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.075) 1px, transparent 1px); background-size: 28px 28px; }
@@ -162,7 +162,7 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 15px; heigh
 input[type="range"]::-moz-range-track { height: 3px; background: #3d3d44; } input[type="range"]::-moz-range-progress { height: 3px; background: #fff; } input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 4px; background: #fff; }
 .switch { appearance: none; width: 38px; height: 22px; border-radius: 11px; background: #3d3d44; position: relative; margin: 0; flex: none; cursor: pointer; transition: background .15s; } .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; } .switch:checked { background: var(--signal); } .switch:checked::after { transform: translateX(16px); }
 .color { appearance: none; width: 44px; height: 28px; padding: 0; border: 1px solid #4a4a52; border-radius: 6px; background: none; cursor: pointer; overflow: hidden; flex: none; } .color::-webkit-color-swatch-wrapper { padding: 0; } .color::-webkit-color-swatch { border: 0; }
-.seg { display: flex; gap: 3px; padding: 3px; background: var(--field); border-radius: 8px; } .seg.wrap { flex-wrap: wrap; }
+.seg { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--field); border-radius: 8px; } .seg.wrap { flex-wrap: wrap; }
 .seg button { flex: 1 1 auto; border: 0; background: none; border-radius: 6px; padding: 7px 8px; font-size: 13px; color: #b9b9bf; white-space: nowrap; } .seg button[aria-checked="true"] { background: #fff; color: #0a0a0a; font-weight: 600; }
 .drop { display: grid; justify-items: center; gap: 5px; padding: 22px 14px; border: 1.5px dashed #4a4a52; border-radius: 10px; background: none; text-align: center; } .drop:hover { border-color: #7f9aff; background: #16161a; } .drop strong { font-weight: 600; font-size: 14.5px; } .drop span { color: var(--mute); font-size: 13px; line-height: 1.4; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tiles.wide { grid-template-columns: 1fr; } .tiles.half { grid-template-columns: 1fr 1fr; }
@@ -196,7 +196,7 @@ input[type="range"]::-moz-range-track { height: 3px; background: #3d3d44; } inpu
 
 /* ---------------------------------------------------------------- smaller laptops */
 @media (max-width: 1240px) and (min-width: 901px) { #edit { grid-template-columns: 70px 278px minmax(0, 1fr) 256px; } .saved { visibility: hidden; } }
-@media (max-width: 1100px) and (min-width: 901px) { #edit { grid-template-columns: 66px 262px minmax(0, 1fr) 236px; } .transport { padding: 0 4px; gap: 2px; } .transport .ibtn { width: 31px; } .time { min-width: 0; font-size: 11.5px; } }
+@media (max-width: 1100px) and (min-width: 901px) { #edit { grid-template-columns: 66px 262px minmax(0, 1fr) 236px; } .transport { padding: 0 4px; gap: 2px; grid-template-columns: auto auto auto; justify-content: space-between; } .transport .ibtn { width: 28px; } .transport .ibtn.play { width: 34px; height: 34px; } .time { min-width: 0; font-size: 11.5px; } #total { display: none; } }
 
 /* ---------------------------------------------------------------- phones: tools at the bottom, panels slide up over the timeline */
 @media (max-width: 900px) {
