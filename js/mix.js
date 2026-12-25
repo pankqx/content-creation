@@ -2,9 +2,10 @@
 import { app, duration, endOf, hasSound, mediaOf, clamp } from "./model.js";
 import { get, decodeAudio } from "./media.js";
 
-/** Stretches where someone is speaking; background music with "duck" on gets quieter there. */
+/** Stretches where someone is speaking. Things with "duck" on get quieter there: music for everyone, a clip only for the voice-over. */
 export function voiceRanges(p) {
-  return p.items.filter((i) => (i.type === "audio" && i.tag === "voice") || (i.type === "video" && hasSound(i, p) && i.vol > 0.05)).map((i) => [i.start, endOf(i)]);
+  const at = (list) => list.map((i) => [i.start, endOf(i)]), voice = at(p.items.filter((i) => i.type === "audio" && i.tag === "voice"));
+  return { voice, all: [...voice, ...at(p.items.filter((i) => i.type === "video" && hasSound(i, p) && i.vol > 0.05))] };
 }
 function duckAt(ranges, t) {
   let near = 1; // 0 = inside speech, 1 = at least 0.3 s away from it
@@ -16,7 +17,7 @@ export function volumeAt(item, t, ranges) {
   let v = item.vol;
   if (item.fadeIn > 0) v *= clamp(lt / item.fadeIn, 0, 1);
   if (item.fadeOut > 0) v *= clamp((item.dur - lt) / item.fadeOut, 0, 1);
-  return item.duck ? v * duckAt(ranges, t) : v;
+  return item.duck ? v * duckAt(item.type === "video" ? ranges.voice : ranges.all, t) : v;
 }
 
 /** Changes speed without changing pitch (WSOLA: overlapping slices, each nudged to line up with the last). */

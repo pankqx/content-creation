@@ -9,11 +9,13 @@ import { SFX, MUSIC, sfxBuffer } from "./sound.js";
 import * as auto from "./auto.js";
 import { QUALITY, VOICES, speak } from "./speech.js";
 import { suggestPost, fullDescription, creditLines } from "./publish.js";
-import { seek, pause } from "./player.js";
+import { seek, pause, play } from "./player.js";
 import { openExport } from "./finish.js";
+import * as react from "./react.js";
+import { clock } from "./timeline.js";
 
 let root, tool = "media", raf = 0;
-export const TOOLS = { media: "Media", auto: "Autopilot", text: "Text", captions: "Captions", memes: "Memes", sound: "Sound", looks: "Looks", post: "Post" };
+export const TOOLS = { media: "Media", auto: "Autopilot", react: "React", text: "Text", captions: "Captions", memes: "Memes", sound: "Sound", looks: "Looks", post: "Post" };
 export const currentTool = () => tool;
 
 export function init(el) {
@@ -21,6 +23,7 @@ export function init(el) {
   on("media", () => { if (tool === "media") render(); });
   on("change", () => { if (["captions", "looks", "post"].includes(tool) && !root.contains(document.activeElement)) render(); });
   on("select", () => { if (tool === "looks") render(); });
+  on("change", () => root.querySelectorAll(".share").forEach((e) => e.replaceWith(shareMeter())));
   on("thumbs", (id) => root.querySelectorAll(`canvas[data-media="${id}"]`).forEach(paintThumb));
 }
 export function show(name) { tool = name; render(); root.scrollTop = 0; document.body.classList.add("sheet"); document.body.classList.remove("inspect"); emit("tool", name); }
@@ -181,6 +184,29 @@ const PANELS = {
     ];
   },
 
+  react() {
+    const r = react.reactOf(), rows = h(".rows"), photos = h(".faces"), ideas = ["What did he do well here?", "What would you have done?", "What did most people miss?", "Why is this so funny?", "Do you agree with this?"];
+    const paintPhotos = () => {
+      photos.replaceChildren(...react.faces().map((f, i) => { const im = h("img", { alt: `My photo ${i + 1}` }); react.faceBlob(f.id).then((b) => { if (b?.size) im.src = URL.createObjectURL(b); }); return h(".face", im, ibtn("close", "Remove this photo", () => { react.removeFace(f.id); paintPhotos(); paintRows(); })); }),
+        h("button.face.add", { type: "button", onclick: addPhoto }, icon("plus"), h("span", "Photo")));
+    };
+    const addPhoto = () => { const i = h("input", { type: "file", accept: "image/*", multiple: true, onchange: async () => { for (const f of i.files) try { const x = await working("Preparing your photo", (p) => react.addFace(f, p)); if (x.plain) toast("Added as a round photo. Cutting you out needs internet the first time."); } catch { toast("That photo could not be opened."); } paintPhotos(); paintRows(); } }); i.click(); };
+    const face = (row) => { const list = react.faces(); if (!list.length) return null; const at = Math.max(0, list.findIndex((f) => f.id === row.face)), im = h("img", { alt: "" }); react.faceBlob(list[at].id).then((b) => { if (b?.size) im.src = URL.createObjectURL(b); }); return h("button.row-face", { type: "button", title: "Use another photo for this comment", "aria-label": "Use another photo for this comment", onclick: () => { row.face = list[(at + 1) % list.length].id; saveNow(); paintRows(); } }, im); };
+    const paintRows = () => rows.replaceChildren(...r.rows.sort((a, b) => a.t - b.t).map((row, i) => h(".row", h("button.mono", { type: "button", title: "Go to this moment", onclick: () => { pause(); seek(react.toBuiltTime(row.t)); } }, clock(row.t, true)),
+      h("textarea", { rows: 2, value: row.text, placeholder: ideas[i % ideas.length], "aria-label": `Comment at ${clock(row.t, true)}`, oninput: (e) => { row.text = e.target.value; clearTimeout(rows.t); rows.t = setTimeout(saveNow, 500); } }), face(row),
+      ibtn("trash", "Remove this comment", () => { r.rows = r.rows.filter((x) => x !== row); saveNow(); paintRows(); }))));
+    const addRow = () => { pause(); r.rows.push({ id: String(Date.now()), t: round3(react.toClipTime(app.t)), text: "", face: react.faces()[r.rows.length % Math.max(1, react.faces().length)]?.id || null }); paintRows(); saveNow(); [...rows.querySelectorAll("textarea")].find((t) => !t.value)?.focus(); };
+    const layout = h(".seg", { role: "radiogroup", "aria-label": "Layout" }, Object.entries(react.LAYOUTS).map(([k, l]) => h("button", { type: "button", role: "radio", "aria-checked": String(k === r.layout), onclick: (e) => { r.layout = k; saveNow(); [...layout.children].forEach((b) => b.setAttribute("aria-checked", String(b === e.currentTarget))); } }, l)));
+    const voice = h("select", { "aria-label": "Voice for your comments", onchange: () => { r.voice = voice.value; saveNow(); } }, Object.entries(VOICES).map(([v, t]) => h("option", { value: v, selected: v === r.voice }, `AI voice: ${t}`)), h("option", { value: "", selected: !r.voice }, "No voice, only text"));
+    paintPhotos(); paintRows();
+    return [
+      section("1. The clip", h("p.hint", "Paste a YouTube link to find the best moment, or add your own video file."), linkFinder(), btn("Add a video file", chooseFiles)),
+      section("2. Your photos", h("p.hint", "Laughing, shocked, thinking. The app cuts you out. Photos stay on this device."), photos),
+      section("3. Your comments", h("p.hint", "Play the clip, stop where you have something to say, and add it. Say why, not just “superb”."), rows, btn("Add a comment here", addRow)),
+      section("4. Put it together", layout, voice, btn("Make the reaction", async () => { try { await working("Making your reaction", (p) => react.buildReaction(p)); select(null); done(); seek(0); play(); toast("Ready. Change a comment and press it again any time."); if (tool === "react") render(); } catch (e) { toast(e.message || "The reaction could not be made."); } }, ".main"), shareMeter()),
+    ];
+  },
+
   post() {
     const p = app.project, s = suggestPost(p), field = (key, label, rows, hint, max) => { const c = h("output"), i = h(rows > 1 ? "textarea" : "input", { value: p.post[key] || s[key], ...(rows > 1 ? { rows } : { type: "text" }), maxLength: max, "aria-label": label, oninput: () => { p.post[key] = i.value; c.textContent = `${i.value.length}/${max}`; clearTimeout(field.t); field.t = setTimeout(saveNow, 600); } }); p.post[key] ||= s[key]; c.textContent = `${i.value.length}/${max}`; return h(".ctl", h(".ctl-head", h("span", label), c), i, hint && h("p.hint", hint)); };
     const lic = creditLines(p);
@@ -188,10 +214,57 @@ const PANELS = {
       section("For the upload page", field("title", "Title", 1, null, 100), field("description", "Description", 4, null, 4000), field("tags", "Hashtags", 1, null, 200), field("credits", "Your credits", 2, "Name anyone whose work you were allowed to use.", 1000), lic.length ? h("p.hint", `Added automatically: ${lic.join(" · ")}`) : null,
         h(".two", btn("Copy title", () => copy(p.post.title, "Title")), btn("Copy description", () => copy(fullDescription(p), "Description")))),
       section("Before you post", h("ul.checks", h("li", h("strong", "Is every clip yours, or allowed?"), " Giving credit is not permission. Clips from other creators can bring a copyright strike."), h("li", h("strong", "Is there something of you in it?"), " YouTube doesn't pay for template videos made in bulk. Change the script, add your joke or opinion."), h("li", h("strong", "Is it made for kids?"), " Rhymes and cartoons must be marked “made for kids”. Those videos have no comments and earn less from ads."))),
+      shareMeter(), p.source ? h("p.hint", `Made from “${p.source.title}” by ${p.source.channel}. ${react.BASIS[p.source.basis]}${p.source.proof ? `: ${p.source.proof}` : ""}.`) : null,
       btn("Export and post", openExport, ".main"),
     ];
   },
 };
+
+/** Shows how much of the video is the person's own voice. */
+function shareMeter() {
+  const v = react.ownShare(), pct = Math.round(v * 100);
+  return h(".share", h(".ctl-head", h("span", "Your voice in this video"), h("output", `${pct}%`)), h(".work-bar", h("i", { style: `width:${pct}%` })),
+    h("p.hint", !pct ? "None yet. YouTube says silent reactions can't earn, so let a voice say your comments." : pct < 30 ? "YouTube gives no exact number, but this is low. Add another comment or shorten the clip." : "Good. YouTube gives no exact number, but more of you is safer."));
+}
+
+let ytReady;
+const ytApi = () => (ytReady ||= new Promise((ok, fail) => { if (window.YT?.Player) return ok(); window.onYouTubeIframeAPIReady = ok; document.head.append(h("script", { src: "https://www.youtube.com/iframe_api", onerror: () => { ytReady = null; fail(new Error("YouTube could not be reached.")); } })); }));
+
+/** Paste a link: on the laptop app it reads the "most replayed" graph, on the website you mark the moment yourself. */
+function linkFinder() {
+  const url = h("input", { type: "search", placeholder: "https://youtube.com/watch?v=…", "aria-label": "YouTube link" }), out = h(".link-out"); let player;
+  const span = (m) => `${clock(m.start)} to ${clock(m.end)}`;
+  const go = async (e) => {
+    e.preventDefault(); const id = react.videoId(url.value.trim()); if (!id) return toast("Paste the link of one YouTube video.");
+    out.replaceChildren(h("p.hint", "Reading the video…")); const local = await react.onLaptop(), box = h(".yt", h("div")), list = h(".moments");
+    const watch = (m) => { player?.seekTo?.(m.start, true); player?.playVideo?.(); }, remix = (m) => h("a.btn", { href: `https://youtu.be/${id}?t=${Math.floor(m.start)}`, target: "_blank", rel: "noopener" }, "Open in YouTube");
+    ytApi().then(() => { player = new window.YT.Player(box.firstChild, { videoId: id, host: "https://www.youtube-nocookie.com", width: "100%", height: "100%", playerVars: { playsinline: 1, rel: 0 } }); }).catch((x) => toast(x.message));
+    const remixHint = h("p.hint", "Not allowed to use it? Open it in the YouTube app and tap Remix, then Green screen. YouTube allows that and credits the creator.");
+    if (local) {
+      let link; try { link = await react.readLink(url.value.trim()); } catch (x) { return out.replaceChildren(h("p.hint.warn", x.message)); }
+      const basis = h("select", { "aria-label": "Why you may use this video" }, Object.entries(react.BASIS).map(([v, t]) => h("option", { value: v }, t))), proof = h("input", { type: "text", placeholder: "Link or note where they allow it", "aria-label": "Where the creator allows it", hidden: true });
+      if (/creative commons/i.test(link.license)) basis.value = "cc"; basis.addEventListener("change", () => { proof.hidden = basis.value !== "allowed"; });
+      const bring = async (moments) => { if (!basis.value) return toast("First say why you may use this video."); if (basis.value === "allowed" && proof.value.trim().length < 8) return toast("Add the link or note where the creator allows it. Keep it in case of a dispute."); let last;
+        try { await working("Bringing it in", async (p) => { for (const [i, m] of moments.entries()) { p((i + 0.3) / moments.length, span(m)); last = await react.bringMoment(link, m, link.moments.indexOf(m) + 1, { basis: basis.value, proof: proof.value.trim() }); } }); } catch (x) { return toast(x.message); }
+        if (moments.length === 1) { await saveNow(); open(last); show("react"); } else toast(`${moments.length} moments are ready in your projects.`, { label: "See them", go: () => document.dispatchEvent(new CustomEvent("go-home")) }); };
+      list.append(...link.moments.map((m) => h(".moment", h("b", String(m.score)), h(".lib-text", h("strong", span(m)), h("span", m.score >= 70 ? "replayed the most" : m.score >= 40 ? "replayed often" : "a calmer part")), ibtn("play", "Watch this moment", () => watch(m)), btn("Bring in", () => bring([m])))));
+      out.replaceChildren(h("strong.link-title", link.title), h("p.hint", link.channel), box, link.heat.length ? heatGraph(link) : null, h("p.lbl", "Why may you use this video?"), basis, proof, list,
+        link.moments.length ? btn(`Bring in all ${link.moments.length}`, () => bring(link.moments)) : h("p.hint.warn", "YouTube has no “most replayed” graph for this video yet. That is normal for new or small videos."), remixHint);
+    } else {
+      const marks = [], file = () => Object.values(app.project.media).filter((m) => m.kind === "video").sort((a, b) => b.dur - a.dur)[0];
+      const paint = () => list.replaceChildren(...marks.map((m, i) => h(".moment", h(".lib-text", h("strong", span(m)), h("span", "30 seconds")), ibtn("play", "Watch this moment", () => watch(m)), file()?.dur >= m.start + 5 ? btn("Cut from my file", async () => { await saveNow(); const f = file(), p = auto.momentProject(f, { start: m.start, end: Math.min(f.dur, m.end) }, i + 1); await saveProject(p); open(p); show("react"); }) : remix(m))));
+      out.replaceChildren(box, h("p.hint", "Move over the red bar in the player. The hills show where people replay the most."), btn("Mark this moment", () => { const t = player?.getCurrentTime?.(); if (t === undefined) return toast("Wait for the video to load."); marks.push({ start: Math.max(0, Math.round(t) - 3), end: Math.round(t) + 27 }); paint(); }), list,
+        h("p.hint", "A website can't take the video out of YouTube. Add the file itself with the button below, or open Clipzer on your laptop, where links find the moments by themselves."), remixHint);
+    }
+  };
+  return h(".link-finder", h("form.find", { onsubmit: go }, url, h("button.ibtn", { type: "submit", "aria-label": "Find the moments" }, icon("search"))), out);
+}
+function heatGraph(link) {
+  const c = h("canvas.heat", { width: 560, height: 90, role: "img", "aria-label": "Most replayed graph" }), g = c.getContext("2d"), n = link.heat.length, x = (i) => (i / (n - 1)) * 560;
+  g.fillStyle = "#2f5bff"; for (const m of link.moments) g.fillRect((m.start / link.duration) * 560, 0, Math.max(3, ((m.end - m.start) / link.duration) * 560), 90);
+  g.fillStyle = "rgba(255,255,255,.82)"; g.beginPath(); g.moveTo(0, 90); link.heat.forEach((v, i) => g.lineTo(x(i), 88 - v * 80)); g.lineTo(560, 90); g.fill();
+  return c;
+}
 
 function editLine(cap, group, text) {
   const parts = text.split(/\s+/).filter(Boolean), first = group[0], last = group[group.length - 1];
