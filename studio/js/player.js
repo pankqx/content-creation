@@ -86,7 +86,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   if (!app.project || app.exporting) return;
   if (app.playing) {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
     if (!waiting) app.t += dt;
     const end = duration();
     if (app.t >= end) { app.t = end; pause(); emit("time"); }

@@ -12,7 +12,7 @@ import { suggestPost, fullDescription, creditLines } from "./publish.js";
 import { seek, pause, play } from "./player.js";
 import { openExport } from "./finish.js";
 import * as react from "./react.js";
-import { clock } from "./timeline.js";
+import { clock, fit } from "./timeline.js";
 
 let root, tool = "media", raf = 0;
 export const TOOLS = { media: "Media", auto: "Autopilot", react: "React", text: "Text", captions: "Captions", memes: "Memes", sound: "Sound", looks: "Looks", post: "Post" };
@@ -203,7 +203,7 @@ const PANELS = {
       section("1. The clip", h("p.hint", "Paste a YouTube link to find the best moment, or add your own video file."), linkFinder(), btn("Add a video file", chooseFiles)),
       section("2. Your photos", h("p.hint", "Laughing, shocked, thinking. The app cuts you out. Photos stay on this device."), photos),
       section("3. Your comments", h("p.hint", "Play the clip, stop where you have something to say, and add it. Say why, not just “superb”."), rows, btn("Add a comment here", addRow)),
-      section("4. Put it together", layout, voice, btn("Make the reaction", async () => { try { await working("Making your reaction", (p) => react.buildReaction(p)); select(null); done(); seek(0); play(); toast("Ready. Change a comment and press it again any time."); if (tool === "react") render(); } catch (e) { toast(e.message || "The reaction could not be made."); } }, ".main"), shareMeter()),
+      section("4. Put it together", layout, voice, btn("Make the reaction", async () => { try { await working("Making your reaction", (p) => react.buildReaction(p)); select(null); done(); fit(); seek(0); play(); toast("Ready. Change a comment and press it again any time."); if (tool === "react") render(); } catch (e) { toast(e.message || "The reaction could not be made."); } }, ".main"), shareMeter()),
     ];
   },
 
