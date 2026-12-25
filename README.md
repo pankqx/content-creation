@@ -13,6 +13,8 @@ Make shorts for free: a full video editor in your browser, plus an app for your 
 
 ## Clipzer Studio
 
+![Clipzer Studio: tools on the left, the short in the middle, settings on the right and the timeline below](assets/studio.png)
+
 Everything happens on your own device. Videos are not uploaded, there is no account, no watermark and no server to pay for.
 
 - **Edit:** trim, split, reorder, crop, speed with natural voice, freeze frame, picture-in-picture, green screen, undo and autosave.
