@@ -36,6 +36,7 @@ async function speak({ id, text, voice, speed }) {
     const { KokoroTTS } = await import(KOKORO);
     loaded.tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm", progress_callback: watch(id, "voice") });
   }
+  self.postMessage({ id, progress: { step: "Speaking the line", value: 0.95 } });
   const out = await loaded.tts.generate(text, { voice, speed });
   return { samples: out.audio, rate: out.sampling_rate };
 }

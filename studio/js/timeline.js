@@ -52,7 +52,7 @@ function title(i) {
 export function layout() {
   if (!app.project || !root.offsetParent) return;
   const rows = inner.children[1], seen = new Set(); let y = HEAD;
-  for (const track of ["text", "over", "main", "audio"]) {
+  for (const track of ["main", "text", "over", "audio"]) { // the main track stays on top so it is always in view
     const { count, map } = lanes(track), h = ROW[track];
     for (const item of app.project.items) if (item.track === track) {
       seen.add(item.id);

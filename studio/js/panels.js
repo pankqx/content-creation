@@ -78,7 +78,7 @@ const PANELS = {
       try {
         const found = await searchPictures(q.value, { tall: app.project.aspect !== "16:9" });
         results.replaceChildren(...(found.length ? found.map((p) => h("button.pic", { type: "button", title: `${p.title} · ${p.by} · ${p.license}`, onclick: async (ev) => { ev.currentTarget.classList.add("busy"); try { const m = await addPicture(p); placeMedia(m.meta); toast(m.meta.credit ? "Added. Its credit line goes into your description." : "Added. No credit needed for this one."); } catch (x) { toast(x.message); } results.querySelectorAll(".busy").forEach((b) => b.classList.remove("busy")); } }, h("img", { src: p.thumb, alt: p.title, loading: "lazy" }))) : [h("p.hint", "Nothing found. Try simpler words.")]));
-      } catch (x) { results.replaceChildren(h("p.hint", x.message.includes("fetch") ? "You need internet for this search." : x.message)); }
+      } catch (x) { results.replaceChildren(h("p.hint", x.message.includes("fetch") ? "The picture library could not be reached. Check your internet and try again." : x.message)); }
     };
     return [
       h("button.drop", { type: "button", onclick: chooseFiles }, icon("plus"), h("strong", "Add video, photo, GIF or sound"), h("span", "or drop files anywhere. They stay on your device.")),
@@ -107,7 +107,7 @@ const PANELS = {
     const typed = h("textarea", { rows: 4, placeholder: "One line per row. They are spread over the video.", "aria-label": "Type captions" });
     const words = cap ? groupWords([...cap.words].filter((w) => !w.hide).sort((a, b) => a.s - b.s), 6) : [];
     return [
-      section("Automatic", h("p.hint", "Listens to the video on your own device. Free, with no minute limit. The first run downloads the model."), h(".two", lang, qual), btn("Caption my video", run, ".main")),
+      section("Automatic", h("p.hint", "Listens to the video on your own device. Free, with no minute limit. The first run downloads the model."), lang, qual, btn("Caption my video", run, ".main")),
       section("Style", styles),
       cap && section("Look", slider("Size", () => cap.scale, (v) => { cap.scale = v; }, { min: 0.4, max: 2, zero: 1 }), slider("Height on screen", () => 1 - cap.y, (v) => { cap.y = 1 - v; }, { min: 0.05, max: 0.95 })),
       cap && section(`Words (${words.length} lines)`, h(".words", words.slice(0, 250).map((g) => h("label.word-row", h("button.mono", { type: "button", onclick: () => seek(g[0].s + 0.01) }, g[0].s.toFixed(1)), h("input", { value: g.map((w) => w.w).join(" "), "aria-label": `Caption at ${g[0].s.toFixed(1)} seconds`, onchange: (e) => editLine(cap, g, e.target.value) })))), h(".two", btn("Save as SRT", () => save(new Blob([toSrt(cap.words)], { type: "text/plain" }), "captions.srt")), btn("Remove captions", () => { change((p) => { p.items = p.items.filter((i) => i !== cap); }); render(); }))),

@@ -11,7 +11,7 @@ function call(type, data, transfer, onProgress) {
   return new Promise((ok, fail) => { jobs.set(id, { ok, fail, onProgress }); worker.postMessage({ id, type, ...data }, transfer); });
 }
 
-export const QUALITY = { tiny: "Fast (75 MB)", base: "Better (145 MB)", small: "Best, for Kannada and Hindi (480 MB)" };
+export const QUALITY = { tiny: "Fast, 75 MB download", base: "Better, 145 MB download", small: "Best for Indian languages, 480 MB" };
 export const VOICES = { af_heart: "Heart · warm woman", af_bella: "Bella · lively woman", bf_emma: "Emma · British woman", am_michael: "Michael · calm man", am_puck: "Puck · upbeat man", bm_george: "George · British man", am_fenrir: "Fenrir · deep man" };
 
 /** samples: mono 16 kHz. Returns [{ w, s, e }] with times in seconds. */
