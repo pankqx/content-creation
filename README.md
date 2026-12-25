@@ -33,7 +33,7 @@ Everything happens on your own device. Videos are not uploaded, there is no acco
 - Projects are saved in the browser. Clearing the site's data deletes them, so export what you want to keep.
 - "Find the best moments" listens to loudness and pauses only. The laptop app also reads the words, so it picks better clips from talks and podcasts.
 - Free pictures come from Openverse, limited to CC0, public domain and CC BY. The CC BY credit line is added to your description.
-- YouTube links: the website plays the video and lets you mark moments, but a website can't take a video out of YouTube. Opened from the laptop app (`./run.sh`, then <http://localhost:8000/studio/>), it reads the "most replayed" graph, lists the best moments and brings them in as vertical projects. It asks why you may use the video first: it is yours, the creator allows it, or it is Creative Commons.
+- YouTube links: the website plays the video and lets you mark moments (by time, or while it plays), but a website can't take a video out of YouTube. Opened from the laptop app (`./run.sh`, then <http://localhost:8000/studio/>), it reads the "most replayed" graph, lists the best moments and brings them in as vertical projects. It asks why you may use the video first: it is yours, the creator allows it, or it is Creative Commons.
 - The app does not upload to YouTube by itself. YouTube keeps uploads from unaudited apps private, so you post the finished file.
 
 ### Run it yourself
