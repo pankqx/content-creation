@@ -22,6 +22,7 @@ Everything happens on your own device. Videos are not uploaded, there is no acco
 - **Looks:** 12 ready-made looks, 14 sliders, 9 transitions, animated text, 10 moving backgrounds.
 - **Captions:** speech to text in the browser (Whisper), eight animated styles, SRT in and out. Captions follow the clip when you cut or move it.
 - **Autopilot:** paste a script and get a finished short, or paste ten and get ten. Finds the liveliest parts of a long video. Cuts silences.
+- **React:** your photo cut out as a sticker, your comments spoken by an AI voice, and three layouts (pause and talk, split screen, corner). A meter shows how much of the video is your own voice.
 - **Sound:** music written by the app itself and an AI voice-over (Kokoro, English).
 - **Post:** MP4 up to 1080p 60 fps, title, description, hashtags and credit lines ready to copy, and the share sheet on a phone.
 
@@ -32,6 +33,7 @@ Everything happens on your own device. Videos are not uploaded, there is no acco
 - Projects are saved in the browser. Clearing the site's data deletes them, so export what you want to keep.
 - "Find the best moments" listens to loudness and pauses only. The laptop app also reads the words, so it picks better clips from talks and podcasts.
 - Free pictures come from Openverse, limited to CC0, public domain and CC BY. The CC BY credit line is added to your description.
+- YouTube links: the website plays the video and lets you mark moments, but a website can't take a video out of YouTube. Opened from the laptop app (`./run.sh`, then <http://localhost:8000/studio/>), it reads the "most replayed" graph, lists the best moments and brings them in as vertical projects. It asks why you may use the video first: it is yours, the creator allows it, or it is Creative Commons.
 - The app does not upload to YouTube by itself. YouTube keeps uploads from unaudited apps private, so you post the finished file.
 
 ### Run it yourself
@@ -47,7 +49,7 @@ The website updates by itself: a push to `main` that touches `studio/` copies th
 ### Libraries it uses
 
 - [Mediabunny](https://mediabunny.dev) and its AAC encoder (MPL-2.0, in `studio/vendor/`): read and write video files in the browser.
-- [Transformers.js](https://github.com/huggingface/transformers.js) and [Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0, loaded only when used): captions and voice.
+- [Transformers.js](https://github.com/huggingface/transformers.js) , [Kokoro](https://github.com/hexgrad/kokoro) and [MODNet](https://github.com/ZHKKKe/MODNet) (Apache-2.0, loaded only when used): captions, voice and cutting you out of a photo.
 - Fonts: Archivo, Geist, Anton, Bangers, Bebas Neue, Poppins and Noto (SIL Open Font License).
 
 ## Clipzer for laptop
@@ -121,6 +123,8 @@ Add either option to the `.env` file:
 
 This generates a test video and runs scoring, all six caption styles, every aspect ratio, pause
 cutting and caption editing. It needs ffmpeg only.
+
+For YouTube links ("most replayed" and bringing in a part, without internet): `python tests/link_test.py`
 
 For the Studio, this opens it in Chrome, builds a short, edits it and checks the exported MP4:
 

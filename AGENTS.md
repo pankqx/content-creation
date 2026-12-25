@@ -14,6 +14,7 @@ Two apps. **Clipzer Studio** (`studio/`) is a full video editor and script-to-sh
 pip install -r requirements.txt
 ./run.sh                                            # laptop app, with the studio at /studio
 python3 -m http.server 8080 --directory studio      # studio only
+python tests/link_test.py                           # YouTube link test, no internet needed
 node tests/studio_test.mjs                          # studio test (needs Chrome, ffprobe, playwright-core)
 ```
 
@@ -26,10 +27,11 @@ The laptop app runs locally. The studio is on GitHub Pages: `.github/workflows/p
 - `desktop/`: desktop launcher
 - `tests/`: automated tests
 - `web/`: laptop web UI
-- `studio/`: browser editor. `js/model.js` project and undo, `js/draw.js` draws one frame (preview and export share it), `js/player.js` preview, `js/export.js` MP4, `js/auto.js` automation, `js/panels.js` and `js/inspector.js` interface
+- `studio/`: browser editor. `js/model.js` project and undo, `js/draw.js` draws one frame (preview and export share it), `js/player.js` preview, `js/export.js` MP4, `js/auto.js` automation, `js/react.js` reaction videos and YouTube moments, `js/panels.js` and `js/inspector.js` interface
 
 ## Project rules
 - Zero budget: no paid APIs. Keep it working offline on a laptop without a GPU.
+- Linked videos are only downloaded after the person says why they may use them (`/api/part`). Don't remove that check or add a way around it.
 - The studio never uploads the user's files. Keep it that way.
 - No other people's memes, characters, songs or logos in the repo: stickers, sounds and music are made by code.
 - Keep the look: black room, wireframe globe, grid paper, big italic Archivo, one blue (`#2f5bff`).
