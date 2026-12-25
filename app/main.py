@@ -184,6 +184,37 @@ def check_link(payload: dict = Body(...)):
     return ingest.check(url)
 
 
+# How the person is allowed to use a video. Without one of these, nothing is downloaded.
+BASIS = {"mine": "My own video", "allowed": "The creator allows it", "cc": "Creative Commons licence"}
+
+
+@app.post("/api/part")
+def bring_part(payload: dict = Body(...)):
+    """Studio: fetches one short stretch of a linked video, for the clip editor and the reaction maker."""
+    url = str(payload.get("url", "")).strip()
+    basis, proof = str(payload.get("basis", "")), str(payload.get("proof", "")).strip()[:300]
+    try:
+        start, end = float(payload.get("start", 0)), float(payload.get("end", 0))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "The start and end must be numbers of seconds.")
+    if not url.lower().startswith(("http://", "https://")):
+        raise HTTPException(400, "The link must start with http:// or https://")
+    if not 1 <= end - start <= 180 or start < 0:
+        raise HTTPException(400, "Choose between 1 second and 3 minutes.")
+    if basis not in BASIS:
+        raise HTTPException(400, "Say how you're allowed to use this video first.")
+    if basis == "allowed" and len(proof) < 8:
+        raise HTTPException(400, "Paste the link or note where the creator allows this.")
+    folder = config.PARTS / uuid.uuid4().hex[:10]
+    folder.mkdir(parents=True)
+    try:
+        file = ingest.download_part(url, start, end, folder)
+    except Exception as error:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise HTTPException(502, f"The part could not be downloaded. {str(error)[:200]}")
+    return {"file": f"/parts/{folder.name}/{file.name}", "basis": BASIS[basis], "proof": proof}
+
+
 # ---------------------------------------------------------------- projects
 
 @app.get("/api/jobs")
@@ -401,6 +432,7 @@ def download(job_id: str, clip_id: str, kind: str = "mp4"):
 
 
 app.mount("/media", StaticFiles(directory=config.JOBS), name="media")
+app.mount("/parts", StaticFiles(directory=config.PARTS), name="parts")
 app.mount("/fonts", StaticFiles(directory=config.FONTS), name="fonts")
 app.mount("/studio", StaticFiles(directory=config.STUDIO, html=True), name="studio")
 app.mount("/", StaticFiles(directory=config.WEB, html=True), name="web")

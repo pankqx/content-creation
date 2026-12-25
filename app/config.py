@@ -7,6 +7,7 @@ WEB = ROOT / "web"
 STUDIO = ROOT / "studio"
 DATA = ROOT / "data"
 JOBS = DATA / "jobs"
+PARTS = DATA / "parts"
 FONTS = ROOT / "assets" / "fonts"
 PREFS = DATA / "prefs.json"
 
@@ -29,6 +30,7 @@ def load_env() -> None:
 
 load_env()
 JOBS.mkdir(parents=True, exist_ok=True)
+PARTS.mkdir(parents=True, exist_ok=True)
 
 
 def get(name: str, default: str = "") -> str:

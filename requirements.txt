@@ -5,4 +5,4 @@ requests>=2.31
 numpy>=1.26
 opencv-python-headless>=4.8,<5
 faster-whisper>=1.0
-yt-dlp
+yt-dlp[default]

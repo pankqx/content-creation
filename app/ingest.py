@@ -1,6 +1,7 @@
 """Getting a video in: checking a link, downloading it, or accepting an upload."""
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Callable
 
@@ -13,6 +14,10 @@ def _ydl(extra: dict):
     except Exception as error:
         raise RuntimeError("Link import needs yt-dlp. Run: .venv/bin/pip install yt-dlp") from error
     options = {"quiet": True, "no_warnings": True, "noplaylist": True}
+    # YouTube needs a JavaScript engine to read its pages. Use whichever ones this laptop has.
+    engines = {name: {} for name in ("deno", "node", "bun") if shutil.which(name)}
+    if engines:
+        options["js_runtimes"] = engines
     options.update(extra)
     return yt_dlp.YoutubeDL(options)
 
@@ -54,7 +59,58 @@ def check(url: str) -> dict:
         "thumbnail": info.get("thumbnail") or "",
         "site": info.get("extractor_key") or "",
         "license": info.get("license") or "",
+        "url": info.get("webpage_url") or url,
+        "heat": [round(float(p.get("value") or 0), 3) for p in info.get("heatmap") or []],
+        "moments": most_replayed(info.get("heatmap") or [], duration),
     }
+
+
+def most_replayed(heatmap: list, duration: float, count: int = 6, length: float = 35.0, lead: float = 3.0) -> list:
+    """Turns YouTube's "most replayed" graph into the best moments, strongest first.
+
+    The graph is about 100 equal slices of the video, each with a value from 0 to 1. The first slices are
+    always high because everyone starts there, so they only count when the video climbs again.
+    """
+    points = [(float(p["start_time"]), float(p["end_time"]), float(p.get("value") or 0)) for p in heatmap if "start_time" in p]
+    if len(points) < 5 or not duration:
+        return []
+    length = min(length, duration)
+    skip = 0
+    while skip < len(points) // 5 and points[skip + 1][2] <= points[skip][2]:
+        skip += 1  # still sliding down from the opening rush
+    found = []
+    for i in sorted(range(skip, len(points)), key=lambda i: -points[i][2]):
+        start, end, value = points[i]
+        if len(found) >= 3 and value < found[0]["score"] / 100 * 0.4:
+            break  # the rest of the video is flat
+        # People jump back to just before the good part, so begin a little early and let it play out.
+        a = max(0.0, min((start + end) / 2 - length * 0.3 - lead, duration - length))
+        b = a + length
+        if any(a < m["end"] and b > m["start"] for m in found):
+            continue
+        found.append({"start": round(a, 1), "end": round(b, 1), "peak": round((start + end) / 2, 1), "score": round(value * 100)})
+        if len(found) == count:
+            break
+    return found
+
+
+def download_part(url: str, start: float, end: float, out_dir: Path) -> Path:
+    """Downloads only the seconds that are needed, cut exactly."""
+    from yt_dlp.utils import download_range_func
+
+    options = {
+        "format": "bv*[height<=1080][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]/b",
+        "merge_output_format": "mp4",
+        "outtmpl": str(out_dir / "part.%(ext)s"),
+        "download_ranges": download_range_func(None, [(start, end)]),
+        "force_keyframes_at_cuts": True,
+    }
+    with _ydl(options) as ydl:
+        ydl.extract_info(url, download=True)
+    files = [f for f in sorted(out_dir.glob("part.*")) if f.suffix not in (".part", ".ytdl")]
+    if not files:
+        raise RuntimeError("The download finished but no video file was saved.")
+    return files[0]
 
 
 def download(url: str, out_dir: Path, progress: Callable[[float], None]) -> tuple[Path, str]:

@@ -8,6 +8,8 @@ if [ ! -d .venv ]; then
   .venv/bin/pip install --upgrade pip
   .venv/bin/pip install -r requirements.txt
 fi
+# YouTube changes often, so the link reader is updated on every start. Offline, the old one is kept.
+.venv/bin/pip install --quiet --upgrade "yt-dlp[default]" || true
 [ -f .env ] || cp .env.example .env
 echo "Clipzer is starting at http://localhost:8000"
 exec .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
