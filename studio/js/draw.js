@@ -7,7 +7,7 @@ import { drawText, drawCaption } from "./text.js";
 const out3 = (p) => 1 - Math.pow(1 - clamp(p, 0, 1), 3);
 const back = (p) => { p = clamp(p, 0, 1); return 1 + 2.4 * Math.pow(p - 1, 3) + 1.4 * Math.pow(p - 1, 2); };
 
-export const MOVES = { none: "Still", in: "Slow zoom in", out: "Slow zoom out", left: "Drift left", right: "Drift right", punch: "Punch zoom", pulse: "Beat pulse", shake: "Shake", sad: "Long sad zoom", swing: "Swing" };
+export const MOVES = { none: "Still", in: "Slow zoom in", out: "Slow zoom out", left: "Drift left", right: "Drift right", punch: "Punch zoom", pulse: "Beat pulse", shake: "Shake", sad: "Long sad zoom", swing: "Swing", talk: "Talking", laugh: "Laughing", shock: "Shocked" };
 export const ANIMS = { none: "None", fade: "Fade", pop: "Pop", up: "Slide up", down: "Slide down", left: "Slide from left", right: "Slide from right", zoom: "Zoom", spin: "Spin" };
 export const TRANSITIONS = { none: "Cut", fade: "Crossfade", black: "Dip to black", flash: "Flash", slide: "Slide", push: "Push up", zoom: "Zoom through", wipe: "Wipe", spin: "Spin", circle: "Circle open" };
 
@@ -23,6 +23,9 @@ function moveAt(item, lt) {
     case "pulse": m.s = 1.02 + 0.07 * Math.pow(1 - ((lt * 2) % 1), 3); break;
     case "shake": m.s = 1.08; m.x = Math.sin(lt * 71) * 0.012 + Math.sin(lt * 37) * 0.008; m.y = Math.cos(lt * 59) * 0.012; m.r = Math.sin(lt * 43) * 0.012; break;
     case "sad": m.s = 1 + 0.65 * p; break;
+    case "talk": m.y = -Math.abs(Math.sin(lt * 7.5)) * 0.009; m.r = Math.sin(lt * 3.1) * 0.02; break;
+    case "laugh": m.y = -Math.abs(Math.sin(lt * 13)) * 0.02; m.r = Math.sin(lt * 13) * 0.045; break;
+    case "shock": m.s = 1 + 0.3 * back(lt / 0.14) * Math.exp(-lt * 1.1); m.x = Math.sin(lt * 70) * 0.014 * Math.exp(-lt * 2.5); break;
     case "swing": m.s = 1.12; m.r = Math.sin(lt * 2.2) * 0.05; break;
   }
   return m;
@@ -96,7 +99,7 @@ function drawScene(g, item, lt, W, H, time) {
     g.save(); g.globalAlpha *= item.opacity * m.a; g.translate(W / 2 + m.x * W, H / 2 + m.y * W); g.rotate(m.r); g.scale(m.s, m.s); g.translate(-W / 2, -H / 2);
     s.draw(g, lt + (item.phase || 0), W, H, item.a || s.a, item.b || s.b); g.restore(); return;
   }
-  const [w, h] = item.track === "main" ? [W, H] : [Math.round(W * 0.55), Math.round(W * 0.55)];
+  const q = Math.min(2, Math.max(1, item.scale)), [w, h] = item.track === "main" ? [W, H] : [Math.round(W * 0.55 * q), Math.round(W * 0.55 * q)];
   sceneCanvas.width = w; sceneCanvas.height = h; s.draw(sceneG, lt + (item.phase || 0), w, h, item.a || s.a, item.b || s.b);
   drawPicture(g, { ...item, fit: "cover", crop: { l: 0, t: 0, r: 0, b: 0 } }, { src: sceneCanvas, w, h }, lt, W, H, time);
 }

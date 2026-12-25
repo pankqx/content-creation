@@ -1,4 +1,4 @@
-// Free speech tools that run on the user's own device: Whisper for captions, Kokoro for a voice-over.
+// Free AI tools that run on the user's own device: Whisper for captions, Kokoro for a voice-over, MODNet to cut a person out of a photo.
 // The models download once from Hugging Face (about 80 to 250 MB) and then stay in the browser.
 let worker, seq = 0;
 const jobs = new Map();
@@ -18,3 +18,5 @@ export const VOICES = { af_heart: "Heart · warm woman", af_bella: "Bella · liv
 export const transcribe = (samples, { quality = "base", language = "" }, onProgress) => call("listen", { samples, quality, language }, [samples.buffer], onProgress);
 /** Returns { samples, rate } for one sentence. English only. */
 export const speak = (text, voice, speed, onProgress) => call("speak", { text, voice, speed }, [], onProgress);
+/** Returns the photo as a PNG blob with everything except the person see-through. */
+export const cutOut = (blob, onProgress) => call("cut", { blob }, [], onProgress);

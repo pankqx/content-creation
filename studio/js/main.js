@@ -132,7 +132,7 @@ async function demo() {
 async function boot() {
   buildEditor(); panels.show("media"); document.body.classList.remove("sheet");
   $("#go-script").onclick = () => start(newProject(), "auto"); $("#go-long").onclick = () => start(newProject("Clips from a long video"), "auto").then(() => { [...document.querySelectorAll("#panel h3")].find((x) => x.textContent.startsWith("Long"))?.scrollIntoView(); });
-  $("#go-meme").onclick = () => start(newProject("Untitled meme"), "memes"); $("#go-blank").onclick = () => start(newProject()); $("#go-demo").onclick = demo;
+  $("#go-react").onclick = () => start(newProject("Untitled reaction"), "react"); $("#go-meme").onclick = () => start(newProject("Untitled meme"), "memes"); $("#go-blank").onclick = () => start(newProject()); $("#go-demo").onclick = demo;
   $("#year").textContent = new Date().getFullYear();
   if (window.Globe) new window.Globe($("#globe"), { bands: [{ lat0: 6, lat1: 30, text: "CLIPZER  ✦  MAKE THE SHORT  ✦  " }, { lat0: -26, lat1: -8, text: "CUT  ✦  CAPTION  ✦  POST  ✦  " }] });
   await Promise.race([loadFonts(), new Promise((r) => setTimeout(r, 2500))]);

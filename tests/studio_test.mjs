@@ -49,6 +49,18 @@ try {
   check("the MP4 is upright and the right size", video.width === 360 && video.height === 640, `${video.codec_name} ${video.width}x${video.height}`);
   check("the MP4 has sound", !!audio, audio?.codec_name);
   check("the MP4 is as long as the timeline", Math.abs(video.duration - length) < 0.1, `${(+video.duration).toFixed(2)} s`);
+  // A reaction: the clip just made becomes the video to comment on, once per layout.
+  const react = await page.evaluate(async (data) => {
+    const R = await import("./js/react.js"), M = await import("./js/media.js"), blob = await (await fetch(`data:video/mp4;base64,${data}`)).blob(), out = {};
+    await clipzer.start(clipzer.newProject("Reaction"), "react");
+    clipzer.panels.placeMedia((await M.addFile(blob, { kind: "video", name: "clip.mp4" })).meta);
+    const end = () => clipzer.app.project.items.reduce((m, i) => Math.max(m, i.start + i.dur), 0); out.clip = end();
+    Object.assign(R.reactOf(), { voice: "", rows: [{ t: 1.5, text: "Notice how short this first line is." }, { t: 4, text: "Haha, that is a good point!" }] });
+    for (const layout of ["pause", "split", "corner"]) { R.reactOf().layout = layout; await R.buildReaction(); out[layout] = end(); }
+    return out;
+  }, b64);
+  check("pausing to talk makes the video longer", react.pause > react.clip + 3, JSON.stringify(react));
+  check("the other layouts start again from the clean clip, long enough for the last comment", react.split < react.clip + 2 && react.corner === react.split);
   check("no errors on the page", errors.length === 0, errors[0]);
 } finally { await browser.close(); server.close(); }
 process.exit(failed ? 1 : 0);

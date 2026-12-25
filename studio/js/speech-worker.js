@@ -41,7 +41,16 @@ async function speak({ id, text, voice, speed }) {
   return { samples: out.audio, rate: out.sampling_rate };
 }
 
+async function cut({ id, blob }) {
+  const { pipeline } = await import(HF);
+  loaded.cut ||= await pipeline("background-removal", "Xenova/modnet", { dtype: "fp32", device: "wasm", progress_callback: watch(id, "photo cutter") });
+  self.postMessage({ id, progress: { step: "Cutting you out of the photo", value: 0.95 } });
+  const url = URL.createObjectURL(blob), out = await loaded.cut(url);
+  URL.revokeObjectURL(url);
+  return (Array.isArray(out) ? out[0] : out).toBlob("image/png");
+}
+
 self.onmessage = async ({ data }) => {
-  try { self.postMessage({ id: data.id, result: await (data.type === "listen" ? listen : speak)(data) }); }
+  try { self.postMessage({ id: data.id, result: await { listen, speak, cut }[data.type](data) }); }
   catch (e) { self.postMessage({ id: data.id, error: /fetch|network|import/i.test(String(e)) ? "The model could not be downloaded. Check your internet connection and try again." : String(e.message || e).slice(0, 200) }); }
 };
